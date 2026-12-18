@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>雲馳 · 凌霄古道</title>
+<style>
+@font-face{font-family:Brush;src:url(BRUSHDATA)}
+:root{--g:#ffdd97;--edge:clamp(18px,2.35vw,50px);--dial:min(24.5vh,17.5vw,258px)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#132831;color:#fff8e4;font-family:'Songti SC',STSong,'Noto Serif CJK SC',serif}
+body>canvas, #hud,#shade,#effects,#loading,#modal{position:fixed;inset:0}
+#hud,#effects,#shade{pointer-events:none}
+#shade{background:radial-gradient(ellipse 35% 30% at 0 0,#030f1ce0,transparent 90%),linear-gradient(0deg,#07111c97,transparent 22%),radial-gradient(ellipse 85% 75% at 50% 40%,transparent 47%,#081e2e24 76%,#0e1c29a3)}
+#effects{transition:box-shadow .2s}
+#loading{display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 90%,#20505a,#0b1f28 68%);font-size:14px;letter-spacing:5px;z-index:20;color:var(--g)}
+#loading b{font:78px Brush;color:ivory;margin-bottom:16px}
+button{pointer-events:auto;cursor:pointer;border:none;background:none;color:inherit;font:inherit;padding:0;transition:filter .16s,transform .16s}
+button:hover{filter:brightness(1.25);transform:translateY(-2px)}button:active{transform:scale(.95)}
+button:focus-visible{outline:2px solid var(--g);outline-offset:4px}
+[hidden]{display:none!important}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;width:1.3em;height:1.3em}
+#brand{position:absolute;top:2.9vh;left:var(--edge);text-shadow:1px 2px 5px #100d0b}
+#title{display:flex;align-items:center;gap:12px;font:clamp(46px,7.7vh,96px)/1 Brush;letter-spacing:-.06em;transform:skew(-8deg);color:#fff2c7}
+#seal{writing-mode:vertical-rl;letter-spacing:2px;background:#bc3020;box-shadow:0 0 0 2px #af2415;border:1px solid #ffc989;color:#ffecb5;padding:3px 1px 1px;transform:rotate(3deg);font:clamp(12px,1.7vh,19px) Brush;line-height:1.04}
+#track{display:flex;gap:10px;align-items:center;letter-spacing:.17em;font-weight:800;font-size:clamp(15px,2vh,22px);margin-top:1.2vh}
+#track svg{color:var(--g);width:1.15em}
+#km{font:italic bold .8em Georgia,serif;color:var(--g);letter-spacing:.04em;padding-left:11px;border-left:1px solid #ffde9999}
+#actions{position:absolute;top:3.7vh;right:var(--edge);display:flex;gap:12px}
+#actions button{background:#0d202bc2;border:1px solid #ffdd97b0;box-shadow:0 2px 6px #20232940,inset 0 0 0 3px #06203352;width:clamp(39px,5.3vh,58px);aspect-ratio:1;border-radius:50%;font-size:clamp(15px,2.1vh,21px);color:#ffedc9}
+#actions button:hover{background:#7f291acc}
+#rank{margin-top:1.6vh;font:700 clamp(15px,2vh,24px) Georgia,serif;display:flex;align-items:baseline;gap:6px;letter-spacing:.06em}
+#rank strong{font:italic bold 2.5em Georgia;color:var(--g)}
+#progress{position:absolute;top:3.3vh;left:50%;transform:translateX(-50%);width:min(24vw,410px);text-align:center;text-shadow:0 1px 4px #001926,0 0 12px #001926;font:bold clamp(14px,2.2vh,22px) Georgia;font-variant-numeric:tabular-nums;letter-spacing:2px}
+#progress div{background:#07263480;height:5px;box-shadow:0 0 2px #000;margin-top:10px;position:relative;border:1px solid #ffedc4b0}
+#progress div:before,#progress div:after,#progress span:after{content:'';position:absolute;width:9px;height:9px;transform:rotate(45deg);top:-3px;right:-4px;background:#ffdf9a}
+#progress div:before{left:-4px}#progress span{display:block;height:100%;background:#ffd56e;position:relative}#progress span:after{background:white;box-shadow:0 0 9px gold}
+#map,#dial{position:absolute;bottom:3.5vh;width:var(--dial);filter:drop-shadow(0 2px 6px #00142180)}
+#map{left:var(--edge);width:calc(var(--dial)*.91)}
+#dial{right:calc(var(--edge)*.81)}
+#foot{position:absolute;bottom:2.8vh;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#keys{font:bold clamp(12px,1.58vh,18px) 'PingFang SC','Microsoft YaHei',sans-serif;text-shadow:0 1px 3px #000,0 2px 8px #17120b;display:flex;gap:clamp(11px,1.5vw,32px);align-items:center}
+kbd{display:inline-block;background:#121e29a6;border:1px solid #ffedd39e;padding:.26em .57em;border-radius:4px;color:#ffedc6;letter-spacing:.07em;font:bold .91em Arial,sans-serif;margin-right:.58em}
+.primary{font:clamp(23px,3.45vh,36px) Brush;letter-spacing:.18em;position:relative;isolation:isolate;background:linear-gradient(#f5c979,#fac575 60%,#9c641e);clip-path:polygon(0 50%,8% 0,92% 0,100% 50%,92% 100%,8% 100%);width:8.6em;height:1.79em;color:#fff4cb;text-shadow:0 1px 3px #4f0f0f;padding-left:.18em}
+.primary:before{position:absolute;content:'';inset:2px;clip-path:inherit;z-index:-1;background:linear-gradient(110deg,#641c19,#c83a21 48%,#721714)}
+.primary:after{content:'';position:absolute;inset:5px 8px;border-block:1px solid #ffcb758c;clip-path:inherit}
+#start{display:flex;align-items:center;justify-content:center;gap:13px;margin-bottom:1.7vh;filter:drop-shadow(0 3px 6px #1d100878)}
+#start i{width:4.5vw;height:1px;background:linear-gradient(90deg,transparent,#ffe7a1);position:relative}
+#start i:last-child{transform:rotate(180deg)}
+#start i:before{position:absolute;content:'';background:#ffe6a3;width:7px;height:7px;top:-3px;right:0;transform:rotate(45deg)}
+#status{position:absolute;top:31%;width:100%;text-align:center;font:bold clamp(21px,3.3vh,38px) serif;letter-spacing:.16em;text-shadow:0 1px 4px #381b0a,0 0 13px #55250a;color:#fff7c3}
+#modal{background:#03142480;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:10}
+section{position:relative;text-align:center;padding:32px 38px;max-width:94vw;max-height:96vh;overflow:auto;background:linear-gradient(155deg,#102f39f5,#0d1d29f7);border:1px solid #ffdf98;outline:1px solid #c3a86b88;outline-offset:-7px;box-shadow:0 14px 60px #01091266}
+h1{font-size:clamp(27px,4.7vh,54px);letter-spacing:.24em;padding-left:.24em;margin:12px 0;color:var(--g)}
+section small{color:var(--g);letter-spacing:.3em}
+#stats{font:bold 18px/1.7 Georgia,serif;margin:16px 0}
+#instructions{line-height:2;text-align:left;margin:18px auto;color:#fff1d2;font-size:15px}
+#restart{display:block;margin:18px auto 0;font-weight:bold;letter-spacing:3px}
+#mobile{display:none}
+@media(pointer:coarse),(max-width:780px){
+#keys{display:none}#mobile{position:absolute;display:flex;bottom:max(3.5vh,env(safe-area-inset-bottom));inset-inline:3vw;justify-content:space-between;align-items:end}
+#mobile button{background:#0c212ab3;border-radius:50%;border:1px solid #fdd992bf;color:#fff0cb;width:clamp(50px,8vw,82px);aspect-ratio:1;margin:3px;font-weight:bold}
+#mobile button.down{background:#b33e20}
+#mobile .go{width:clamp(64px,9.5vw,96px);background:#981f14bd}
+body.active #map,body.active #dial{bottom:calc(5vh + clamp(64px,9.5vw,96px));width:min(20vh,25vw)}
+#title{font-size:42px}#track{font-size:14px}
+}
+@media(max-aspect-ratio:1/1){
+:root{--dial:29vw;--edge:4vw}#actions{gap:6px;top:3vh}#actions button{width:34px}
+#track{font-size:12px;gap:6px}#map,#dial{bottom:12.5vh}
+#progress{top:14vh;width:42vw}#rank{font-size:13px}#foot{bottom:4vh}
+.primary{font-size:24px}
+}
+@media(max-height:520px){
+#title{font-size:32px}#track{font-size:11px}#rank{font-size:11px}#seal{font-size:9px}#actions button{width:33px}#actions{gap:7px}#foot{bottom:.5vh}#start{margin-bottom:1vh}.primary{font-size:20px}#keys{display:none}section{padding:16px 30px}#instructions{font-size:13px;margin:10px 0}h1{margin:2px 0}
+}
+@font-face{font-family:Kai;src:url(KAIDATA)}
+body,#instructions,#keys,#stats,#restart,#mobile button,#track,#loading,#actions,#progress,#rank{font-family:Kai,serif;font-weight:400}
+#title{transform:none;gap:0}
+#title img{width:2.55em;display:block;filter:drop-shadow(1px 2px 4px #0f1318)}
+#loading img{width:clamp(195px,31vw,340px);margin:0 auto 1.6rem}
+#seal{margin:.7em 0 0 -.85em;font:600 .237em/1.1 Kai;writing-mode:vertical-rl;border:1px solid #ffe3a7;letter-spacing:.04em;padding:.17em .06em;color:#fff4ca;border-radius:4px 1px 3px 2px;background:#a72616;transform:rotate(5deg);text-shadow:none}
+#brand{top:2.6vh;filter:drop-shadow(0 1px 4px #16111ab0)}
+#track{gap:.55em;letter-spacing:.104em;font-size:clamp(15px,2.35vh,26px);margin-top:.8vh;text-shadow:0 1px 4px #291008,0 0 6px #0d1723}
+#km{padding-left:.5em;font:1em/1 Kai;letter-spacing:.08em}
+#rank{margin-top:.68em;font-size:clamp(17px,2.45vh,27px);text-shadow:0 1px 4px #25130d,0 0 8px #051223}
+#rank strong{font:1.65em/1 Brush,Kai}
+#progress{font-size:clamp(16px,2.6vh,26px)}
+.primary,h1,#status,section small{font-family:Kai; font-weight:600}
+.primary{background:linear-gradient(#fff2c7,#d9a355 48%,#a16b30);letter-spacing:.22em}
+.primary:before{background:radial-gradient(ellipse at 50% 110%,#c83418,#8d2115 72%,#671714)}
+#keys{font-size:clamp(14px,1.93vh,22px);letter-spacing:.08em;gap:1.28em}
+kbd{font:600 .8em Georgia,serif;border-radius:2px;background:#19160dc9;color:#ffebbd;letter-spacing:.1em}
+#status{top:32%;font-size:clamp(20px,3.4vh,40px)}
+section small{font-size:18px}
+#instructions{font-size:clamp(15px,2vh,22px)}
+#stats{font-size:22px}
+#rank strong,#track,#progress,#keys,#mobile button{text-shadow:0 1px 3px #270f08,0 0 6px #00131c}
+@media(max-width:860px),(max-height:540px){
+ #track{font-size:clamp(12px,1.9vw,16px);letter-spacing:.02em}
+ #rank,#progress{font-size:15px}#rank strong{font-size:1.3em}
+ #instructions{font-size:14px}
+}
+@media(max-width:490px){#track{max-width:45vw;flex-wrap:wrap}#brand{top:2vh}#title{font-size:36px}#progress{top:15.5vh}#rank{margin-top:.24em}#km{white-space:nowrap}#instructions{font-size:13px}section{padding:18px}}
+body.clear #hud,body.clear #effects,body.clear #shade{display:none}
+#title img{position:relative;z-index:1}
+#seal{margin-left:-.57em}
+body.active #track{display:block}
+body.active #km{display:block;padding:.3em 0 0;border:0;font-size:.926em;text-shadow:0 1px 4px #190b07,0 0 7px #2f1106}
+body.active #rank{margin-top:.33em}
+#progress{top:1.4vh}
+@media(max-aspect-ratio:1/1){
+ #progress{right:5vw;top:9vh;left:auto;transform:none;width:29vw}
+ #progress div{margin-top:5px}#track{max-width:56vw}
+ body.active #rank{font-size:13px}
+}
+@media(max-height:520px){#progress{top:1vh}#progress div{margin-top:3px}#rank{font-size:13px}#track{font-size:13px}}
+#seal{width:1.53em;height:2.86em;border:1px solid #fac57c;display:block;background:#a51c11 url(WINDSEAL) center/84% 90% no-repeat;box-shadow:0 0 0 2px #8d2314,0 2px 4px #1b0806}
+/* Leave the sight line to the gate inscriptions open during a boost. */
+#status{top:auto;bottom:calc(4.4vh + var(--dial));left:auto;right:calc(var(--edge)*.81);width:var(--dial);font:600 clamp(16px,2.5vh,28px)/1.68 Kai;letter-spacing:.15em;padding-left:.15em;color:#ffefba;background:linear-gradient(90deg,transparent,#12242ad9 26%,#12242ad9 74%,transparent);text-shadow:0 1px 4px #17100a}
+#status:empty{display:none}
+@media(pointer:coarse),(max-width:780px),(max-height:520px){
+ #status{width:auto;right:auto;left:var(--edge);bottom:auto;top:29vh;line-height:1.5;font-size:clamp(14px,2vh,19px);padding:0 .6em;background:linear-gradient(90deg,#142532be 45%,transparent)}
+}
+@media(max-aspect-ratio:1/1){#status{top:8.7rem}}
+@media(max-height:520px){#status{top:6.8rem}}
+</style></head>
+<body>
+<div id="shade"></div><div id="effects"></div>
+<div id="hud">
+<div id="brand"><div id="title"><img src="TITLEART" alt="雲馳"><span id="seal" aria-label="御風"></span></div>
+<div id="track">凌霄古道<span id="km">八里</span></div>
+<div id="rank" hidden>六駕爭先 <strong id="place">第六</strong></div></div>
+<div id="progress" hidden><time id="time"></time><div><span id="bar"></span></div></div>
+<div id="actions">
+<button id="audio" title="止樂 (M)" aria-label="止樂"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path id="sound" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="full" title="全景 (F)" aria-label="全景"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+<button id="pause" title="暫歇 · 御車法 (Esc)" aria-label="暫歇 · 御車法"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h3v14H6zM15 5h3v14h-3z"/></svg></button></div>
+<canvas id="map" width="480" height="480"></canvas><canvas id="dial" width="500" height="500"></canvas>
+<div id="foot"><div id="start"><i></i><button class="primary" id="go">揚鞭啟程</button><i></i></div>
+<div id="keys"><span><kbd>WASD</kbd>御車</span><span><kbd>SPACE</kbd>回韁</span><span><kbd>SHIFT</kbd>疾馳</span><span><kbd>C</kbd>換景</span><span><kbd>ESC</kbd>暫歇</span></div></div>
+<div id="status"></div>
+<div id="mobile" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button></div><div><button data-key="Space">回韁</button><button data-key="KeyS">勒馬</button><button data-key="ShiftLeft" class="go">疾馳</button></div></div>
+</div>
+<div id="modal" hidden><section><small>雲馳　◆　凌霄古道</small><h1 id="heading"></h1><div id="stats"></div>
+<div id="instructions">W ↑ 催馬　S ↓ 勒馬　A D ← → 控韁<br>轉彎時按住空格回韁蓄勢，鬆手便可乘勢而出。<br>沿途取金環可蓄力，按住 Shift 御風疾馳。<br>點「揚鞭啟程」可自行催馬，按 W 改為親御。<br>C 換景　H 隱顯　M 啟止樂聲　R 重來</div>
+<button class="primary" id="resume">再啟程</button><button id="restart">重整車馬</button></section></div>
+<div id="loading"><img src="TITLEART" alt="雲馳"><div id="loadtext">整裝備馬</div></div>
+<script>/*BUNDLE*/</script></body></html>

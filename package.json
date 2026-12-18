@@ -1,0 +1,1 @@
+{"name":"yunchi","type":"module","private":true,"scripts":{"build":"node build.js"},"dependencies":{"esbuild":"^0.25.12","playwright":"^1.59.1","three":"^0.183.2"}}
